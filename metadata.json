@@ -1,0 +1,6 @@
+{
+  "name": "Hollowvale",
+  "description": "A 2D sandbox adventure game with destructible biomes, crafting, and hidden easter eggs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
