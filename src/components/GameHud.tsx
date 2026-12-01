@@ -6,7 +6,9 @@ interface GameHudProps {
   hud: HudSnapshot;
   muted: boolean;
   onSelectSlot: (idx: number) => void;
+  onToggleInventory: () => void;
   onToggleCraft: () => void;
+  onToggleAtlas: () => void;
   onToggleSecrets: () => void;
   onToggleMute: () => void;
   onPause: () => void;
@@ -38,7 +40,9 @@ export function GameHud({
   hud,
   muted,
   onSelectSlot,
+  onToggleInventory,
   onToggleCraft,
+  onToggleAtlas,
   onToggleSecrets,
   onToggleMute,
   onPause,
@@ -53,8 +57,7 @@ export function GameHud({
     <div className="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-4 md:p-5">
       {/* Top Row: Perimeter Left Vitality & World Context · Perimeter Right Utility Icons */}
       <div className="flex items-start justify-between gap-4">
-        {/* Top-Left Cluster */}
-        <div className="pointer-events-auto flex flex-col gap-1.5 rounded-lg bg-[#141c19]/90 border border-[#d8c394]/25 px-3.5 py-2.5 shadow-[0_6px_16px_rgba(8,12,10,0.45)]">
+        <div className="pointer-events-auto flex flex-col gap-1.5 rounded-lg bg-[#141c19]/92 border border-[#d8c394]/25 px-3.5 py-2.5 shadow-[0_6px_16px_rgba(8,12,10,0.45)]">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1" aria-label={`Health ${hud.hp} of ${hud.maxHp}`}>
               {Array.from({ length: heartCount }, (_, i) => {
@@ -77,7 +80,18 @@ export function GameHud({
           <div className="flex items-center gap-2 text-xs text-[#c7d1c6]">
             <span className="font-semibold text-[#e6c678]">{hud.biome}</span>
             <span aria-hidden="true">·</span>
-            <span>{hud.timeLabel}</span>
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onToggleAtlas();
+              }}
+              aria-label={`Open 20-Biome World Atlas (${hud.biomesVisited.length} of ${hud.totalBiomes} biomes)`}
+              className="font-mono-num text-[#7fd6ff] hover:text-[#b5e8ff] underline-offset-2 hover:underline cursor-pointer"
+            >
+              Biomes {hud.biomesVisited.length}/{hud.totalBiomes}
+            </button>
             <span aria-hidden="true">·</span>
             <button
               type="button"
@@ -101,10 +115,28 @@ export function GameHud({
             tabIndex={-1}
             onClick={(e) => {
               e.currentTarget.blur();
+              onToggleInventory();
+            }}
+            aria-label="Open Inventory Pack (I)"
+            className="h-10 px-3 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#d8c394]/25 text-xs font-semibold text-[#f4ecdd] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-md"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="7" width="14" height="12" rx="2" fill="#9b683e" stroke="#141c19" strokeWidth="1.5" />
+              <path d="M9 7V5H15V7" fill="none" stroke="#e0b24c" strokeWidth="2" />
+              <rect x="10.5" y="11" width="3" height="3" fill="#e0b24c" />
+            </svg>
+            <span>Inventory [I]</span>
+          </button>
+
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.currentTarget.blur();
               onToggleCraft();
             }}
-            aria-label="Open Crafting Bench (C)"
-            className="h-10 px-3 rounded-lg bg-[#141c19]/90 hover:bg-[#1e2924] border border-[#d8c394]/25 text-xs font-semibold text-[#f4ecdd] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-md"
+            aria-label="Open Crafting & Armory (C)"
+            className="h-10 px-3 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#d8c394]/25 text-xs font-semibold text-[#f4ecdd] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-md"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 10H20V14H14V20H10V14H4V10Z" fill="#e0b24c" stroke="#141c19" strokeWidth="1.5" />
@@ -117,10 +149,27 @@ export function GameHud({
             tabIndex={-1}
             onClick={(e) => {
               e.currentTarget.blur();
+              onToggleAtlas();
+            }}
+            aria-label="Open 20-Biome World Atlas (G)"
+            className="h-10 px-3 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#d8c394]/25 text-xs font-semibold text-[#f4ecdd] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-md"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" fill="#4696b8" stroke="#141c19" strokeWidth="1.5" />
+              <path d="M8 10L12 7L16 11L13 16L9 14Z" fill="#77d17d" />
+            </svg>
+            <span>Atlas [G]</span>
+          </button>
+
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.currentTarget.blur();
               onToggleSecrets();
             }}
             aria-label="Open Secrets Journal (J)"
-            className="h-10 px-3 rounded-lg bg-[#141c19]/90 hover:bg-[#1e2924] border border-[#d8c394]/25 text-xs font-semibold text-[#f4ecdd] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-md"
+            className="h-10 px-3 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#d8c394]/25 text-xs font-semibold text-[#f4ecdd] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-md"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <ellipse cx="12" cy="12" rx="6.5" ry="8.5" fill="#9de3bd" stroke="#141c19" strokeWidth="1.5" />
@@ -138,7 +187,7 @@ export function GameHud({
             }}
             aria-label={muted ? 'Unmute Audio (M)' : 'Mute Audio (M)'}
             title={muted ? 'Unmute [M]' : 'Mute [M]'}
-            className="w-10 h-10 rounded-lg bg-[#141c19]/90 hover:bg-[#1e2924] border border-[#d8c394]/25 flex items-center justify-center cursor-pointer shadow-md"
+            className="w-10 h-10 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#d8c394]/25 flex items-center justify-center cursor-pointer shadow-md"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 9H9L14 5V19L9 15H5V9Z" fill="#e8e2d5" />
@@ -159,7 +208,7 @@ export function GameHud({
             }}
             aria-label="Pause Game (P)"
             title="Pause [P]"
-            className="w-10 h-10 rounded-lg bg-[#141c19]/90 hover:bg-[#1e2924] border border-[#d8c394]/25 flex items-center justify-center cursor-pointer shadow-md"
+            className="w-10 h-10 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#d8c394]/25 flex items-center justify-center cursor-pointer shadow-md"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="6" y="5" width="4" height="14" rx="1" fill="#e8e2d5" />
@@ -176,7 +225,7 @@ export function GameHud({
             }}
             aria-label="Restart World (R)"
             title="Restart [R]"
-            className="w-10 h-10 rounded-lg bg-[#141c19]/90 hover:bg-[#1e2924] border border-[#d8c394]/25 flex items-center justify-center cursor-pointer shadow-md"
+            className="w-10 h-10 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#d8c394]/25 flex items-center justify-center cursor-pointer shadow-md"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -192,7 +241,7 @@ export function GameHud({
         </div>
       </div>
 
-      {/* Discovery Toast Banner (Non-blocking, near top-center) */}
+      {/* Discovery Toast Banner */}
       {hud.toastBanner && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
           <div className="rounded-lg bg-[#16211d]/95 border border-[#e4c36d]/70 px-5 py-2.5 text-center shadow-[0_8px_24px_rgba(6,10,8,0.6)]">
@@ -202,8 +251,21 @@ export function GameHud({
         </div>
       )}
 
-      {/* Bottom Dock: Nearby Prop Prompt + Selected Item Clue + 9-Slot Hotbar */}
+      {/* Bottom Dock */}
       <div className="flex flex-col items-center gap-2">
+        {hud.dialogue && (
+          <div className="w-full max-w-xl rounded-xl bg-[#151e1b]/95 border border-[#e4c36d]/60 px-4 py-3 shadow-[0_10px_28px_rgba(6,10,8,0.65)] text-left">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="font-display text-sm font-bold text-[#f7db86]">{hud.dialogue.speaker}</span>
+              <span className="text-[11px] font-medium text-[#9fb5a6]">{hud.dialogue.role}</span>
+            </div>
+            <p className="text-xs md:text-sm text-[#eef3ea] leading-snug">{hud.dialogue.text}</p>
+            {hud.dialogue.hint && (
+              <p className="mt-1.5 text-xs font-semibold text-[#9de3bd]">{hud.dialogue.hint}</p>
+            )}
+          </div>
+        )}
+
         {hud.nearbyPrompt && (
           <button
             type="button"
@@ -221,7 +283,7 @@ export function GameHud({
         <div className="text-xs font-medium text-[#f4efe6] hud-text-stroke">
           {activeSlot
             ? `${ITEM_DEFINITIONS[activeSlot.id].name} · ${ITEM_DEFINITIONS[activeSlot.id].role}`
-            : 'Empty Slot · Mine or Craft to Fill'}
+            : 'Empty Slot · Craft or Equip from [C]'}
         </div>
 
         <div
@@ -232,6 +294,7 @@ export function GameHud({
           {hud.hotbar.map((slot, idx) => {
             const isSelected = idx === hud.selectedSlot;
             const label = slot ? ITEM_DEFINITIONS[slot.id].name : `Empty slot ${idx + 1}`;
+            const isWeaponOrTool = slot ? slot.id === 'pickaxe' || Boolean(ITEM_DEFINITIONS[slot.id].isWeapon) : false;
             return (
               <button
                 key={idx}
@@ -252,7 +315,7 @@ export function GameHud({
                   {idx + 1}
                 </span>
                 {slot && <ItemIcon id={slot.id} size={24} />}
-                {slot && slot.id !== 'pickaxe' && slot.id !== 'sword' && (
+                {slot && !isWeaponOrTool && (
                   <span className="absolute bottom-0.5 right-1 font-mono-num text-[11px] font-bold text-[#f7efe0] hud-text-stroke">
                     {slot.count}
                   </span>

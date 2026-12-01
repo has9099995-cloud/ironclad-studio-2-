@@ -1,9 +1,17 @@
 export type GameScreenState = 'title' | 'playing' | 'paused' | 'victory' | 'gameover';
 
-export const WORLD_WIDTH = 240;
-export const WORLD_HEIGHT = 96;
-export const TILE_SIZE = 28;
-export const SPAWN_TILE_X = 120;
+// 600 x 600 3D World Dimensions (1 block = 1m x 1m x 1m)
+export const WORLD_MIN = -300;
+export const WORLD_MAX = 299;
+export const WORLD_SPAN = 600;
+export const CHUNK_SIZE = 16;
+export const GRID_Y = 36;
+export const SURFACE_Y = 10;
+
+// Player spawns in the Sunmeadow clearing overlooking Oakhaven Village
+export const SPAWN_WORLD_X = 0.5;
+export const SPAWN_WORLD_Y = SURFACE_Y + 1.05;
+export const SPAWN_WORLD_Z = 14.5;
 
 export enum TileType {
   Air = 0,
@@ -27,24 +35,85 @@ export enum TileType {
   TNT = 18,
   Campfire = 19,
   SecretBrick = 20,
+  RubyOre = 21,
+  Cobble = 22,
+  RoofTile = 23,
+  GlassGlow = 24,
+  Fence = 25,
+  Snow = 26,
+  Ice = 27,
+  Basalt = 28,
+  EmberStone = 29,
+  SakuraWood = 30,
+  SakuraLeaves = 31,
+  Bamboo = 32,
+  Amethyst = 33,
+  MossyStone = 34,
+  Terracotta = 35,
+  IronOre = 36,
+  MythrilOre = 37,
 }
+
+export type WeaponItemId =
+  | 'sword'
+  | 'iron_sword'
+  | 'crystal_blade'
+  | 'hunters_bow'
+  | 'crossbow'
+  | 'fire_staff'
+  | 'frost_wand'
+  | 'storm_spear'
+  | 'warhammer'
+  | 'shadow_katana';
 
 export type ItemId =
   | 'pickaxe'
-  | 'sword'
+  | WeaponItemId
   | 'dirt'
   | 'stone'
+  | 'cobble'
   | 'wood'
   | 'sand'
+  | 'sandstone'
+  | 'brick'
+  | 'roof_tile'
+  | 'glass_glow'
+  | 'snow'
+  | 'ice'
+  | 'basalt'
+  | 'ember_stone'
+  | 'sakura_wood'
+  | 'sakura_leaves'
+  | 'bamboo'
+  | 'amethyst'
+  | 'mossy_stone'
+  | 'terracotta'
   | 'torch'
   | 'bounce_pad'
   | 'tnt'
   | 'potion'
+  | 'honey_bread'
   | 'coal'
+  | 'iron'
   | 'gold'
   | 'crystal'
+  | 'ruby'
+  | 'mythril'
   | 'ancient_coin'
   | 'sundial_relic';
+
+export interface WeaponStats {
+  id: WeaponItemId;
+  damage: number;
+  range: number;
+  cooldown: number;
+  mode: 'melee' | 'ranged' | 'slam';
+  projectileKind?: 'arrow' | 'bolt' | 'fireball' | 'ice';
+  projectileSpeed?: number;
+  splashRadius?: number;
+  slowDuration?: number;
+  sparkColor: number;
+}
 
 export interface ItemDefinition {
   id: ItemId;
@@ -53,6 +122,7 @@ export interface ItemDefinition {
   placeTile?: TileType;
   maxStack: number;
   consumable?: boolean;
+  isWeapon?: boolean;
 }
 
 export interface InventorySlot {
@@ -65,7 +135,41 @@ export interface CraftingRecipe {
   outputId: ItemId;
   outputCount: number;
   ingredients: { id: ItemId; count: number }[];
-  category: 'gear' | 'blocks' | 'relic';
+  category: 'weapons' | 'gear' | 'blocks' | 'village' | 'relic';
+}
+
+export type TerrainStyle = 'valley' | 'highlands' | 'archipelago' | 'mesas';
+
+export type BiomeId =
+  | 'oakhaven'
+  | 'whispering_woods'
+  | 'sunset_dunes'
+  | 'shroomlight_fen'
+  | 'frostpeak_tundra'
+  | 'emberfall_badlands'
+  | 'sakura_grove'
+  | 'bamboo_highland'
+  | 'amethyst_mesa'
+  | 'sunken_mangroves'
+  | 'glacier_spires'
+  | 'obsidian_caldera'
+  | 'golden_savanna'
+  | 'emerald_jungle'
+  | 'autumn_maples'
+  | 'coral_atoll'
+  | 'lavender_moor'
+  | 'ashwood_bog'
+  | 'cloudspire'
+  | 'crystal_caverns';
+
+export interface BiomeMeta {
+  id: BiomeId;
+  name: string;
+  climate: string;
+  description: string;
+  waystone: { x: number; y: number; z: number };
+  skyColor: number;
+  fogDensity: number;
 }
 
 export type EasterEggId =
@@ -76,7 +180,9 @@ export type EasterEggId =
   | 'sky_cake'
   | 'wishing_well'
   | 'dev_vault'
-  | 'midnight_owl';
+  | 'midnight_owl'
+  | 'village_bell'
+  | 'baker_secret';
 
 export interface EasterEggMeta {
   id: EasterEggId;
@@ -86,50 +192,62 @@ export interface EasterEggMeta {
   rewardLabel: string;
 }
 
-export type EnemyKind = 'slime' | 'wisp' | 'beetle';
+export type EnemyKind = 'slime' | 'wisp' | 'beetle' | 'golem';
 
 export type EnemyState = 'patrol' | 'windup' | 'attack' | 'recover' | 'ko';
 
-export interface Enemy {
+export interface Enemy3D {
   id: number;
   kind: EnemyKind;
   x: number;
   y: number;
+  z: number;
   vx: number;
   vy: number;
-  w: number;
-  h: number;
+  vz: number;
+  radius: number;
+  height: number;
   hp: number;
   maxHp: number;
-  facing: 1 | -1;
+  yaw: number;
   state: EnemyState;
   stateTimer: number;
   hitFlash: number;
+  slowTimer: number;
   koTimer: number;
   onGround: boolean;
+  homeX: number;
+  homeZ: number;
 }
 
-export interface Projectile {
+export interface Projectile3D {
   active: boolean;
+  fromPlayer: boolean;
+  kind: 'spore' | 'arrow' | 'bolt' | 'fireball' | 'ice';
   x: number;
   y: number;
+  z: number;
   vx: number;
   vy: number;
+  vz: number;
   radius: number;
   damage: number;
+  splashRadius: number;
+  slowDuration: number;
   life: number;
-  color: string;
-  fromPlayer: boolean;
+  color: number;
 }
 
-export interface Pickup {
+export interface Pickup3D {
   id: number;
   itemId: ItemId;
   count: number;
   x: number;
   y: number;
+  z: number;
   vx: number;
   vy: number;
+  vz: number;
   bobPhase: number;
   life: number;
 }
@@ -143,40 +261,58 @@ export type PropKind =
   | 'sky_cake'
   | 'wishing_well'
   | 'dev_terminal'
-  | 'moon_shrine';
+  | 'moon_shrine'
+  | 'village_bell'
+  | 'windmill'
+  | 'anvil'
+  | 'baker_oven';
 
-export interface WorldProp {
+export interface WorldProp3D {
   id: string;
   kind: PropKind;
-  tileX: number;
-  tileY: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw?: number;
   interactedCount: number;
   label: string;
   eggId?: EasterEggId;
 }
 
-export interface Particle {
-  active: boolean;
+export type VillagerRole = 'elder' | 'baker' | 'blacksmith' | 'collector' | 'merchant';
+
+export interface VillagerNPC {
+  id: string;
+  name: string;
+  title: string;
+  role: VillagerRole;
+  village: string;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  life: number;
-  maxLife: number;
-  color: string;
-  gravity: number;
+  z: number;
+  homeX: number;
+  homeZ: number;
+  yaw: number;
+  walkPhase: number;
+  wanderTimer: number;
+  talkCount: number;
+  lines: string[];
+  giftDone: boolean;
 }
 
-export interface FloatingToast {
-  active: boolean;
-  x: number;
-  y: number;
-  vy: number;
+export interface VillageZone {
+  name: string;
+  centerX: number;
+  centerZ: number;
+  radius: number;
+  buildingsCount: number;
+}
+
+export interface DialogueBanner {
+  speaker: string;
+  role: string;
   text: string;
-  color: string;
-  life: number;
-  maxLife: number;
+  hint?: string;
 }
 
 export interface PlayerCosmetics {
@@ -185,26 +321,39 @@ export interface PlayerCosmetics {
   gnomeCap: boolean;
   devEspresso: boolean;
   moonBoots: boolean;
+  windmillCharm: boolean;
 }
 
 export interface RunSummarySnapshot {
   outcome: 'victory' | 'gameover';
   secretsFound: number;
   totalSecrets: number;
+  biomesVisited: number;
+  totalBiomes: number;
   blocksMined: number;
   enemiesDefeated: number;
-  deepestRow: number;
+  deepestDepth: number;
+  villagersMet: number;
   elapsedSeconds: number;
 }
 
 export interface HudSnapshot {
   hp: number;
   maxHp: number;
+  seed: number;
+  seedLabel: string;
+  terrainStyle: TerrainStyle;
   biome: string;
+  biomeId: BiomeId;
+  biomesVisited: BiomeId[];
+  totalBiomes: number;
+  playerPos: { x: number; y: number; z: number };
   timeLabel: string;
   isNight: boolean;
   secretsFound: number;
   totalSecrets: number;
+  villagersMet: number;
+  totalVillagers: number;
   selectedSlot: number;
   hotbar: (InventorySlot | null)[];
   inventoryCounts: Record<ItemId, number>;
@@ -212,8 +361,9 @@ export interface HudSnapshot {
   cosmetics: PlayerCosmetics;
   blocksMined: number;
   enemiesDefeated: number;
-  deepestRow: number;
+  deepestDepth: number;
   elapsedSeconds: number;
   nearbyPrompt: string | null;
   toastBanner: { title: string; subtitle: string } | null;
+  dialogue: DialogueBanner | null;
 }

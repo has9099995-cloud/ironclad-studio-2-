@@ -76,7 +76,7 @@ class SoundEngine {
   }
 
   public playStep(): void {
-    this.tone(this.jitter(140), 90, 0.04, 'sine', 0.03);
+    this.tone(this.jitter(140), 90, 0.04, 'sine', 0.025);
   }
 
   public playDig(isHard: boolean): void {
@@ -110,6 +110,17 @@ class SoundEngine {
   public playCraft(): void {
     this.tone(440, 587, 0.09, 'triangle', 0.09, 0);
     this.tone(587, 880, 0.12, 'triangle', 0.09, 0.08);
+  }
+
+  public playBellChime(step = 0): void {
+    const pitch = 587.33 * (1 + step * 0.06);
+    this.tone(pitch, pitch * 0.99, 0.55, 'sine', 0.14, 0);
+    this.tone(pitch * 1.5, pitch * 1.49, 0.42, 'triangle', 0.06, 0.02);
+  }
+
+  public playVillagerGreet(): void {
+    this.tone(this.jitter(330), this.jitter(420), 0.09, 'triangle', 0.07, 0);
+    this.tone(this.jitter(440), this.jitter(520), 0.1, 'triangle', 0.06, 0.07);
   }
 
   public playExplosion(): void {
