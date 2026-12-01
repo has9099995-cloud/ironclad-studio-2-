@@ -11,6 +11,17 @@ import {
   normalizeSeed,
 } from './world3d';
 import {
+  filterSandboxFunctions,
+  getFunctionCategoryCounts,
+  SANDBOX_FUNCTION_MAP,
+  SANDBOX_FUNCTIONS,
+} from './functions900';
+import {
+  executeFloraPlanting,
+  executeStructureBlueprint,
+  executeTerraformOp,
+} from './functionBuilders';
+import {
   advanceKeyBuffer,
   EASTER_EGGS,
   matchesKonamiSequence,
@@ -372,3 +383,86 @@ test('3D placement checks prevent overlapping player and enforce reach', () => {
   assert.equal(isWithinReach3D(SPAWN_WORLD_X, SPAWN_WORLD_Y, SPAWN_WORLD_Z, 2, SURFACE_Y + 1, 14), true);
   assert.equal(isWithinReach3D(SPAWN_WORLD_X, SPAWN_WORLD_Y, SPAWN_WORLD_Z, 20, SURFACE_Y + 1, 14), false);
 });
+
+test('catalog defines exactly 900 unique executable sandbox functions with valid references', () => {
+  assert.equal(SANDBOX_FUNCTIONS.length, 900);
+  assert.equal(SANDBOX_FUNCTION_MAP.size, 900);
+
+  const ids = new Set(SANDBOX_FUNCTIONS.map((f) => f.id));
+  const names = new Set(SANDBOX_FUNCTIONS.map((f) => f.name));
+  assert.equal(ids.size, 900, 'All 900 function IDs must be unique');
+  assert.equal(names.size, 900, 'All 900 function names must be unique');
+
+  const counts = getFunctionCategoryCounts();
+  assert.equal(counts.all, 900);
+  assert.equal(counts.builders, 256);
+  assert.equal(counts.terraform, 128);
+  assert.equal(counts.combat, 120);
+  assert.equal(counts.navigation, 120);
+  assert.equal(counts.inventory, 156);
+  assert.equal(counts.sandbox, 120);
+  assert.equal(
+    counts.builders + counts.terraform + counts.combat + counts.navigation + counts.inventory + counts.sandbox,
+    900,
+  );
+
+  const biomeIds = new Set(BIOME_CATALOG.map((b) => b.id));
+  const recipeIds = new Set(CRAFTING_RECIPES.map((r) => r.id));
+
+  for (const fn of SANDBOX_FUNCTIONS) {
+    assert.ok(fn.index >= 1 && fn.index <= 900);
+    const a = fn.action;
+    if (a.kind === 'grant_item' || a.kind === 'equip_item') {
+      assert.ok(ITEM_DEFINITIONS[a.itemId], `Invalid itemId ${a.itemId} in ${fn.id}`);
+    } else if (a.kind === 'apply_kit') {
+      for (const it of a.items) {
+        assert.ok(ITEM_DEFINITIONS[it.id], `Invalid kit item ${it.id} in ${fn.id}`);
+      }
+    } else if (a.kind === 'warp_biome') {
+      assert.ok(biomeIds.has(a.biomeId), `Invalid biomeId ${a.biomeId} in ${fn.id}`);
+    } else if (a.kind === 'craft_recipe') {
+      assert.ok(recipeIds.has(a.recipeId), `Invalid recipeId ${a.recipeId} in ${fn.id}`);
+    }
+  }
+
+  assert.ok(filterSandboxFunctions('builders', 'Watchtower').length === 16);
+  assert.ok(filterSandboxFunctions('all', '#900').length === 1);
+});
+
+test('functionBuilders execute real 3D structures, terraforming, and flora in world', () => {
+  const world = generateWorld3D(4207);
+
+  const buildRes = executeStructureBlueprint(
+    world,
+    SPAWN_WORLD_X,
+    SPAWN_WORLD_Y,
+    SPAWN_WORLD_Z,
+    0,
+    TileType.Brick,
+    'watchtower_9m',
+  );
+  assert.ok(buildRes.blocksChanged > 30);
+
+  const terraRes = executeTerraformOp(
+    world,
+    SPAWN_WORLD_X,
+    SPAWN_WORLD_Y,
+    SPAWN_WORLD_Z,
+    0,
+    'torch_ring',
+    3,
+  );
+  assert.equal(terraRes.blocksChanged, 6);
+
+  const floraRes = executeFloraPlanting(
+    world,
+    SPAWN_WORLD_X + 10,
+    SPAWN_WORLD_Y,
+    SPAWN_WORLD_Z + 10,
+    0,
+    'sakura_tree',
+    'twin',
+  );
+  assert.ok(floraRes.blocksChanged >= 12);
+});
+

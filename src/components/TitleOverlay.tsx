@@ -74,7 +74,7 @@ export function TitleOverlay({
         </svg>
 
         <p className="inline-block rounded-lg bg-[#101815]/60 px-3.5 py-2 text-base md:text-lg text-[#f7f4ec] font-medium max-w-lg mb-4 drop-shadow-[0_2px_6px_rgba(10,16,14,0.9)]">
-          Roam 20 biomes across a 600×600 3D world, wield 10 weapons, build with 600+ blocks, and explore living villages.
+          Roam 20 biomes across a 600×600 3D world, wield 10 weapons, build with 600+ blocks, and command 900 sandbox functions.
         </p>
 
         {/* World Seed & Terrain Generator */}
@@ -141,7 +141,7 @@ export function TitleOverlay({
 
       <div className="fixed inset-x-0 bottom-0 px-8 md:px-14 pb-6 pt-10 bg-gradient-to-t from-[#0c1210]/85 via-[#0c1210]/45 to-transparent pointer-events-none">
         <p className="text-xs md:text-sm text-[#f2f5ee] font-medium tracking-wide">
-          WASD Move · Q/E or Drag Camera · Space Jump · Click Mine/Fight · Right-Click / B Place · F Talk · I / Tab Inventory · C Craft · G 20-Biome Atlas · J Secrets
+          WASD Move · Q/E or Drag Look · T Tactical Cam · Scroll Zoom · Click Action · F Talk · I Inventory · X 900 Functions · C Craft · G Atlas
         </p>
       </div>
     </div>

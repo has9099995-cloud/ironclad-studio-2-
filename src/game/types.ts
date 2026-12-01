@@ -324,6 +324,15 @@ export interface PlayerCosmetics {
   windmillCharm: boolean;
 }
 
+export interface SandboxModifiers {
+  moonGravity: boolean;
+  superSpeed: boolean;
+  turboMining: boolean;
+  timeFreeze: boolean;
+  godShield: boolean;
+  infiniteBuild: boolean;
+}
+
 export interface RunSummarySnapshot {
   outcome: 'victory' | 'gameover';
   secretsFound: number;
@@ -359,6 +368,10 @@ export interface HudSnapshot {
   inventoryCounts: Record<ItemId, number>;
   discoveredEggs: EasterEggId[];
   cosmetics: PlayerCosmetics;
+  sandboxModifiers: SandboxModifiers;
+  executedFunctionsCount: number;
+  lastFunctionId: string | null;
+  lastFunctionName: string | null;
   blocksMined: number;
   enemiesDefeated: number;
   deepestDepth: number;

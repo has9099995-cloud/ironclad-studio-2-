@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { FunctionsModal } from './components/FunctionsModal';
 import { GameHud } from './components/GameHud';
 import {
   BiomesAtlasModal,
@@ -78,6 +79,17 @@ function createDefaultHud(): HudSnapshot {
       moonBoots: false,
       windmillCharm: false,
     },
+    sandboxModifiers: {
+      moonGravity: false,
+      superSpeed: false,
+      turboMining: false,
+      timeFreeze: false,
+      godShield: false,
+      infiniteBuild: false,
+    },
+    executedFunctionsCount: 0,
+    lastFunctionId: null,
+    lastFunctionName: null,
     blocksMined: 0,
     enemiesDefeated: 0,
     deepestDepth: 0,
@@ -96,7 +108,9 @@ export default function App() {
   const [screen, setScreen] = useState<GameScreenState>('title');
   const [hud, setHud] = useState<HudSnapshot>(() => createDefaultHud());
   const [runSummary, setRunSummary] = useState<RunSummarySnapshot | null>(null);
-  const [activePanel, setActivePanel] = useState<'none' | 'inventory' | 'craft' | 'atlas' | 'secrets'>('none');
+  const [activePanel, setActivePanel] = useState<
+    'none' | 'inventory' | 'craft' | 'atlas' | 'secrets' | 'functions'
+  >('none');
   const [muted, setMuted] = useState(false);
 
   useEffect(() => {
@@ -164,6 +178,10 @@ export default function App() {
         setActivePanel((p) => (p === 'inventory' ? 'none' : 'inventory'));
       } else if (k === 'c') {
         setActivePanel((p) => (p === 'craft' ? 'none' : 'craft'));
+      } else if (k === 'x') {
+        setActivePanel((p) => (p === 'functions' ? 'none' : 'functions'));
+      } else if (k === 'z' && activePanel === 'none') {
+        engineRef.current?.repeatLastFunction();
       } else if (k === 'g') {
         setActivePanel((p) => (p === 'atlas' ? 'none' : 'atlas'));
       } else if (k === 'j') {
@@ -231,12 +249,25 @@ export default function App() {
           onSelectSlot={(idx) => engineRef.current?.selectSlot(idx)}
           onToggleInventory={() => setActivePanel((p) => (p === 'inventory' ? 'none' : 'inventory'))}
           onToggleCraft={() => setActivePanel((p) => (p === 'craft' ? 'none' : 'craft'))}
+          onToggleFunctions={() => setActivePanel((p) => (p === 'functions' ? 'none' : 'functions'))}
           onToggleAtlas={() => setActivePanel((p) => (p === 'atlas' ? 'none' : 'atlas'))}
           onToggleSecrets={() => setActivePanel((p) => (p === 'secrets' ? 'none' : 'secrets'))}
           onToggleMute={handleToggleMute}
           onPause={() => engineRef.current?.togglePause()}
           onRestart={() => handleRestart()}
           onInteractPrompt={() => engineRef.current?.interactNearby()}
+        />
+      )}
+
+      {/* 900 Sandbox Functions Modal */}
+      {screen === 'playing' && activePanel === 'functions' && (
+        <FunctionsModal
+          hud={hud}
+          onExecute={(fnId) => engineRef.current?.executeFunction(fnId)}
+          onClose={() => {
+            setActivePanel('none');
+            canvasRef.current?.focus();
+          }}
         />
       )}
 

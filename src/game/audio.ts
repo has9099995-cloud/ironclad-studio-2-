@@ -159,6 +159,16 @@ class SoundEngine {
       this.tone(n, n * 0.96, 0.22, 'triangle', 0.1, i * 0.14);
     });
   }
+
+  public playNote(freq: number, wave: OscillatorType = 'triangle', duration = 0.28): void {
+    this.tone(freq, freq * 0.995, duration, wave, 0.11, 0);
+  }
+
+  public playChord(freqs: number[], wave: OscillatorType = 'triangle', stagger = 0.055): void {
+    freqs.forEach((f, i) => {
+      this.tone(f, f * 0.996, 0.34, wave, 0.085, i * stagger);
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();

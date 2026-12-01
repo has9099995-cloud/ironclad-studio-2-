@@ -8,6 +8,7 @@ interface GameHudProps {
   onSelectSlot: (idx: number) => void;
   onToggleInventory: () => void;
   onToggleCraft: () => void;
+  onToggleFunctions: () => void;
   onToggleAtlas: () => void;
   onToggleSecrets: () => void;
   onToggleMute: () => void;
@@ -42,6 +43,7 @@ export function GameHud({
   onSelectSlot,
   onToggleInventory,
   onToggleCraft,
+  onToggleFunctions,
   onToggleAtlas,
   onToggleSecrets,
   onToggleMute,
@@ -109,7 +111,7 @@ export function GameHud({
         </div>
 
         {/* Top-Right Utility Controls */}
-        <div className="pointer-events-auto flex items-center gap-2">
+        <div className="pointer-events-auto flex flex-wrap justify-end items-center gap-2">
           <button
             type="button"
             tabIndex={-1}
@@ -142,6 +144,28 @@ export function GameHud({
               <path d="M4 10H20V14H14V20H10V14H4V10Z" fill="#e0b24c" stroke="#141c19" strokeWidth="1.5" />
             </svg>
             <span>Craft [C]</span>
+          </button>
+
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onToggleFunctions();
+            }}
+            aria-label="Open 900 Sandbox Functions (X)"
+            className="h-10 px-3 rounded-lg bg-[#141c19]/92 hover:bg-[#1e2924] border border-[#e4c36d]/40 text-xs font-semibold text-[#f7db86] flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-md"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3L14.5 9.5L21 12L14.5 14.5L12 21L9.5 14.5L3 12L9.5 9.5Z"
+                fill="#e0b24c"
+                stroke="#141c19"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>900 Functions [X]</span>
           </button>
 
           <button
@@ -239,6 +263,17 @@ export function GameHud({
             </svg>
           </button>
         </div>
+      </div>
+
+      {/* Minimal Tactical Crosshair Reticle */}
+      <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-65" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="1.2" fill="#f7efe0" />
+          <line x1="12" y1="3" x2="12" y2="7.5" stroke="#f7efe0" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="12" y1="16.5" x2="12" y2="21" stroke="#f7efe0" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="3" y1="12" x2="7.5" y2="12" stroke="#f7efe0" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="16.5" y1="12" x2="21" y2="12" stroke="#f7efe0" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
       </div>
 
       {/* Discovery Toast Banner */}
